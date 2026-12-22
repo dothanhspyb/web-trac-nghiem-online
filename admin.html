@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang Giáo Viên — Tạo Mã QR Bài Thi</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Thư viện tạo mã QR phía client nhẹ, không cần backend -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">GV</span>
+        <span class="brand-text">Quản Lý &amp; Chia Sẻ Bài Thi</span>
+      </div>
+      <a href="index.html" class="header-link">Mở trang học sinh</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="admin-grid">
+      <!-- Cột trái: Cấu hình đường dẫn & quản lý Google Sheets -->
+      <section class="card">
+        <h1 class="card-title">Tạo mã QR chia sẻ bài thi</h1>
+        <p class="card-subtitle">
+          Nhập tên lớp để tự động tạo đường dẫn kèm lớp. Khi học sinh quét mã QR, ô tên lớp sẽ được điền sẵn.
+        </p>
+
+        <div class="form-group">
+          <label for="input-base-url" class="form-label">Đường dẫn bài thi (trang học sinh)</label>
+          <input
+            type="url"
+            id="input-base-url"
+            class="form-input"
+            placeholder="https://ten-tai-khoan.github.io/web-trac-nghiem-online/"
+          >
+          <p class="form-hint">Hệ thống tự lấy đường dẫn gốc hiện tại. Bạn có thể sửa lại nếu cần.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="input-class-name" class="form-label">Tên lớp (tùy chọn)</label>
+          <input
+            type="text"
+            id="input-class-name"
+            class="form-input"
+            placeholder="Ví dụ: 6A, 7B, 10A1..."
+            autocomplete="off"
+          >
+          <p class="form-hint">Tự động ghép tham số <code>?lop=...</code> vào đường dẫn và cập nhật ngay mã QR.</p>
+        </div>
+
+        <div id="admin-notice" class="alert alert-success hidden"></div>
+
+        <hr class="divider">
+
+        <!-- Liên kết nhanh Google Sheets -->
+        <div class="sheets-card-box">
+          <h3>Quản lý câu hỏi &amp; bảng điểm (Google Sheets)</h3>
+          <p id="sheets-desc">Mở trực tiếp bảng tính Google Sheets để sửa đề thi và xem kết quả học sinh nộp về.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a id="btn-open-sheet" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-soft">
+              Mở Google Sheets quản lý
+            </a>
+          </div>
+          <p id="sheets-config-hint" class="form-hint hidden" style="margin-top: 10px;">
+            Chưa gắn link Google Sheets. Hãy mở file <code>admin.html</code> và dán URL bảng tính vào biến <code>GOOGLE_SHEET_URL</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Cột phải: Mã QR trực tiếp & 3 nút thao tác -->
+      <section class="card qr-preview-box">
+        <h2 class="section-heading">Mã QR bài kiểm tra</h2>
+        <span id="qr-class-tag" class="qr-class-tag hidden">Lớp: --</span>
+
+        <div id="qr-preview" class="qr-frame" aria-label="Mã QR bài thi"></div>
+
+        <div id="final-url-preview" class="final-url-box">--</div>
+
+        <div class="admin-actions">
+          <button type="button" id="btn-copy-link" class="btn btn-primary btn-block">
+            Sao chép đường link
+          </button>
+          <button type="button" id="btn-fullscreen" class="btn btn-soft btn-block">
+            Phóng to toàn màn hình
+          </button>
+          <button type="button" id="btn-download-qr" class="btn btn-secondary btn-block">
+            Tải ảnh QR (.png)
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal phóng to toàn màn hình để chiếu tivi / máy chiếu -->
+  <div id="qr-fullscreen-modal" class="qr-fullscreen-modal hidden" role="dialog" aria-modal="true" aria-labelledby="qr-fs-title">
+    <button type="button" id="btn-close-fullscreen" class="btn btn-secondary qr-fullscreen-close">
+      Đóng (ESC)
+    </button>
+
+    <h2 id="qr-fs-title" class="qr-fullscreen-title">Quét mã QR để vào làm bài kiểm tra</h2>
+    <p id="qr-fs-class" class="qr-fullscreen-class hidden"></p>
+
+    <div id="qr-fullscreen-container" class="qr-fullscreen-frame"></div>
+
+    <p id="qr-fs-url" class="qr-fullscreen-url"></p>
+  </div>
+
+  <footer class="site-footer">
+    Trang dành cho giáo viên — Tạo mã QR trực tiếp trên trình duyệt, không lưu dữ liệu qua máy chủ trung gian.
+  </footer>
+
+  <script>
+    /* ========================================================================
+       CẤU HÌNH NHANH CHO GIÁO VIÊN
+       Dán đường dẫn Google Sheets quản lý câu hỏi & điểm vào dòng dưới đây:
+       ======================================================================== */
+    const ADMIN_CONFIG = {
+      GOOGLE_SHEET_URL: ""
+    };
+
+    const elBaseUrl = document.getElementById("input-base-url");
+    const elClassName = document.getElementById("input-class-name");
+    const elFinalUrl = document.getElementById("final-url-preview");
+    const elQrPreview = document.getElementById("qr-preview");
+    const elQrClassTag = document.getElementById("qr-class-tag");
+    const elAdminNotice = document.getElementById("admin-notice");
+
+    const elBtnCopy = document.getElementById("btn-copy-link");
+    const elBtnFullscreen = document.getElementById("btn-fullscreen");
+    const elBtnDownload = document.getElementById("btn-download-qr");
+
+    const elModal = document.getElementById("qr-fullscreen-modal");
+    const elBtnCloseFs = document.getElementById("btn-close-fullscreen");
+    const elFsClass = document.getElementById("qr-fs-class");
+    const elFsContainer = document.getElementById("qr-fullscreen-container");
+    const elFsUrl = document.getElementById("qr-fs-url");
+
+    const elBtnOpenSheet = document.getElementById("btn-open-sheet");
+    const elSheetsHint = document.getElementById("sheets-config-hint");
+
+    let noticeTimer = null;
+
+    // Tự động xác định URL gốc của trang học sinh từ window.location.href
+    function detectDefaultExamUrl() {
+      const currentHref = window.location.href.split("#")[0].split("?")[0];
+      if (window.location.protocol === "file:") {
+        return currentHref.replace(/admin\.html$/i, "index.html");
+      }
+      // Trên HTTP/HTTPS (GitHub Pages), dùng đường dẫn thư mục gốc cho link gọn đẹp
+      if (/\/admin\.html$/i.test(currentHref)) {
+        return currentHref.replace(/admin\.html$/i, "");
+      }
+      const lastSlash = currentHref.lastIndexOf("/");
+      return lastSlash !== -1 ? currentHref.substring(0, lastSlash + 1) : currentHref;
+    }
+
+    // Tạo đường dẫn cuối cùng sau khi ghép ?lop=...
+    function buildFinalUrl() {
+      const rawBase = elBaseUrl.value.trim();
+      const className = elClassName.value.trim();
+      if (!rawBase) return "";
+
+      try {
+        const urlObj = new URL(rawBase);
+        if (className) {
+          urlObj.searchParams.set("lop", className);
+        } else {
+          urlObj.searchParams.delete("lop");
+        }
+        return urlObj.toString();
+      } catch (err) {
+        // Trường hợp người dùng đang gõ dở URL chưa chuẩn định dạng
+        if (!className) return rawBase;
+        const separator = rawBase.includes("?") ? "&" : "?";
+        return rawBase + separator + "lop=" + encodeURIComponent(className);
+      }
+    }
+
+    // Vẽ mã QR vào một container cụ thể với kích thước chỉ định
+    function renderQrInto(container, text, size) {
+      container.innerHTML = "";
+      if (!text) {
+        container.textContent = "Nhập đường dẫn hợp lệ để tạo mã QR.";
+        return;
+      }
+      if (typeof QRCode === "undefined") {
+        container.textContent = "Không tải được thư viện QRCode (kiểm tra kết nối Internet).";
+        return;
+      }
+      new QRCode(container, {
+        text: text,
+        width: size,
+        height: size,
+        colorDark: "#111827",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Cập nhật giao diện & mã QR mỗi khi thay đổi đường dẫn hoặc lớp
+    function updateQrPreview() {
+      const finalUrl = buildFinalUrl();
+      const className = elClassName.value.trim();
+
+      elFinalUrl.textContent = finalUrl || "Chưa có đường dẫn";
+
+      if (className) {
+        elQrClassTag.textContent = "Lớp: " + className;
+        elQrClassTag.classList.remove("hidden");
+      } else {
+        elQrClassTag.classList.add("hidden");
+      }
+
+      renderQrInto(elQrPreview, finalUrl, 260);
+    }
+
+    // Hiển thị thông báo ngắn
+    function showNotice(message) {
+      elAdminNotice.textContent = message;
+      elAdminNotice.classList.remove("hidden");
+      if (noticeTimer) clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(function () {
+        elAdminNotice.classList.add("hidden");
+      }, 3000);
+    }
+
+    // Sao chép link vào clipboard
+    async function copyFinalLink() {
+      const finalUrl = buildFinalUrl();
+      if (!finalUrl) return;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(finalUrl);
+        } else {
+          const tempInput = document.createElement("textarea");
+          tempInput.value = finalUrl;
+          tempInput.style.position = "fixed";
+          tempInput.style.opacity = "0";
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand("copy");
+          document.body.removeChild(tempInput);
+        }
+        elBtnCopy.textContent = "Đã sao chép đường link!";
+        showNotice("Đã sao chép link bài thi vào bộ nhớ tạm.");
+        setTimeout(function () {
+          elBtnCopy.textContent = "Sao chép đường link";
+        }, 2000);
+      } catch (err) {
+        showNotice("Không thể tự sao chép. Vui lòng bôi đen và copy thủ công.");
+      }
+    }
+
+    // Mở chế độ phóng to toàn màn hình (QR 450x450px)
+    function openFullscreenModal() {
+      const finalUrl = buildFinalUrl();
+      if (!finalUrl) return;
+
+      const className = elClassName.value.trim();
+      if (className) {
+        elFsClass.textContent = "Lớp: " + className;
+        elFsClass.classList.remove("hidden");
+      } else {
+        elFsClass.classList.add("hidden");
+      }
+
+      elFsUrl.textContent = finalUrl;
+      renderQrInto(elFsContainer, finalUrl, 450);
+
+      elModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeFullscreenModal() {
+      elModal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // Tải ảnh QR (.png) có viền trắng rõ nét để in hoặc chèn slide
+    function downloadQrPng() {
+      const finalUrl = buildFinalUrl();
+      if (!finalUrl || typeof QRCode === "undefined") return;
+
+      const className = elClassName.value.trim();
+      const tempWrap = document.createElement("div");
+      tempWrap.style.position = "fixed";
+      tempWrap.style.left = "-9999px";
+      document.body.appendChild(tempWrap);
+
+      // Tạo mã QR độ phân giải cao 480x480px để xuất ảnh sắc nét
+      new QRCode(tempWrap, {
+        text: finalUrl,
+        width: 480,
+        height: 480,
+        colorDark: "#111827",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      // Chờ canvas/img render hoàn tất
+      setTimeout(function () {
+        const sourceCanvas = tempWrap.querySelector("canvas");
+        const sourceImg = tempWrap.querySelector("img");
+        const padding = 36;
+        const captionHeight = className ? 56 : 24;
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = 480 + padding * 2;
+        exportCanvas.height = 480 + padding * 2 + captionHeight;
+
+        const ctx = exportCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+        const finishExport = function () {
+          if (className) {
+            ctx.fillStyle = "#1a73e8";
+            ctx.font = "bold 28px 'Segoe UI', Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Lớp: " + className, exportCanvas.width / 2, 480 + padding + 44);
+          }
+
+          const safeClass = className
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-zA-Z0-9_-]/g, "_");
+          const fileName = safeClass ? "QR_BaiThi_" + safeClass + ".png" : "QR_BaiThi.png";
+
+          const link = document.createElement("a");
+          link.download = fileName;
+          link.href = exportCanvas.toDataURL("image/png");
+          link.click();
+          document.body.removeChild(tempWrap);
+          showNotice("Đã tải xuống ảnh " + fileName);
+        };
+
+        if (sourceCanvas) {
+          ctx.drawImage(sourceCanvas, padding, padding, 480, 480);
+          finishExport();
+        } else if (sourceImg && sourceImg.src) {
+          const img = new Image();
+          img.onload = function () {
+            ctx.drawImage(img, padding, padding, 480, 480);
+            finishExport();
+          };
+          img.src = sourceImg.src;
+        } else {
+          document.body.removeChild(tempWrap);
+        }
+      }, 60);
+    }
+
+    // Cấu hình nút liên kết nhanh Google Sheets
+    function initSheetsLink() {
+      const url = (ADMIN_CONFIG.GOOGLE_SHEET_URL || "").trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        elBtnOpenSheet.href = url;
+        elSheetsHint.classList.add("hidden");
+      } else {
+        elBtnOpenSheet.addEventListener("click", function (e) {
+          e.preventDefault();
+          elSheetsHint.classList.remove("hidden");
+          showNotice("Bạn chưa dán link Google Sheets vào file admin.html.");
+        });
+        elSheetsHint.classList.remove("hidden");
+      }
+    }
+
+    // Khởi tạo trang giáo viên
+    (function initAdmin() {
+      elBaseUrl.value = detectDefaultExamUrl();
+
+      // Nếu URL của admin.html cũng có sẵn ?lop=... thì điền sẵn
+      const params = new URLSearchParams(window.location.search);
+      const prefillClass = params.get("lop");
+      if (prefillClass) {
+        elClassName.value = prefillClass;
+      }
+
+      initSheetsLink();
+      updateQrPreview();
+
+      elBaseUrl.addEventListener("input", updateQrPreview);
+      elClassName.addEventListener("input", updateQrPreview);
+      elBtnCopy.addEventListener("click", copyFinalLink);
+      elBtnFullscreen.addEventListener("click", openFullscreenModal);
+      elBtnDownload.addEventListener("click", downloadQrPng);
+      elBtnCloseFs.addEventListener("click", closeFullscreenModal);
+
+      // Đóng modal khi nhấn ESC
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !elModal.classList.contains("hidden")) {
+          closeFullscreenModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

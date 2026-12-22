@@ -1,0 +1,102 @@
+[
+  {
+    "stt": 1,
+    "question": "Trong tin học, đơn vị cơ bản nhỏ nhất để biểu diễn thông tin trong máy tính là gì?",
+    "A": "Byte",
+    "B": "Bit",
+    "C": "Kilobyte (KB)",
+    "D": "Megabyte (MB)",
+    "correct": "B",
+    "explanation": "Bit (Binary Digit) là đơn vị nhỏ nhất biểu diễn thông tin, chỉ nhận một trong hai giá trị là 0 hoặc 1. 1 Byte bằng 8 Bit."
+  },
+  {
+    "stt": 2,
+    "question": "Thiết bị nào sau đây là thiết bị ra (Output device) của máy tính?",
+    "A": "Bàn phím",
+    "B": "Chuột máy tính",
+    "C": "Màn hình",
+    "D": "Máy quét (Scanner)",
+    "correct": "C",
+    "explanation": "Màn hình hiển thị thông tin từ máy tính ra cho người dùng nên là thiết bị ra. Bàn phím, chuột và máy quét là thiết bị vào."
+  },
+  {
+    "stt": 3,
+    "question": "Giao thức nào được sử dụng phổ biến để truyền tải trang web trên Internet có mã hóa bảo mật?",
+    "A": "FTP",
+    "B": "SMTP",
+    "C": "HTTP",
+    "D": "HTTPS",
+    "correct": "D",
+    "explanation": "HTTPS (HyperText Transfer Protocol Secure) là phiên bản bảo mật của HTTP, mã hóa dữ liệu trao đổi giữa trình duyệt và máy chủ."
+  },
+  {
+    "stt": 4,
+    "question": "Trong bảng tính điện tử (Excel / Google Sheets), hàm nào dùng để tính giá trị trung bình cộng của một vùng dữ liệu?",
+    "A": "SUM()",
+    "B": "AVERAGE()",
+    "C": "MAX()",
+    "D": "COUNT()",
+    "correct": "B",
+    "explanation": "Hàm AVERAGE() tính trung bình cộng các giá trị số trong vùng chọn; SUM() tính tổng, MAX() tìm giá trị lớn nhất, COUNT() đếm ô chứa số."
+  },
+  {
+    "stt": 5,
+    "question": "Hành tinh nào nằm gần Mặt Trời nhất trong Hệ Mặt Trời?",
+    "A": "Sao Thủy",
+    "B": "Sao Kim",
+    "C": "Trái Đất",
+    "D": "Sao Hỏa",
+    "correct": "A",
+    "explanation": "Thứ tự các hành tinh tính từ Mặt Trời ra ngoài là: Sao Thủy, Sao Kim, Trái Đất, Sao Hỏa, Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương."
+  },
+  {
+    "stt": 6,
+    "question": "Loại khí nào chiếm tỷ lệ thể tích lớn nhất trong khí quyển Trái Đất?",
+    "A": "Khí Oxi (O2)",
+    "B": "Khí Cacbonic (CO2)",
+    "C": "Khí Nitơ (N2)",
+    "D": "Khí Hydro (H2)",
+    "correct": "C",
+    "explanation": "Khí Nitơ (N2) chiếm khoảng 78% thể tích không khí, khí Oxi (O2) chiếm khoảng 21%, còn lại khoảng 1% là các khí khác."
+  },
+  {
+    "stt": 7,
+    "question": "Ở điều kiện áp suất tiêu chuẩn (1 atm), nước tinh khiết sôi ở nhiệt độ bao nhiêu?",
+    "A": "0°C",
+    "B": "50°C",
+    "C": "100°C",
+    "D": "120°C",
+    "correct": "C",
+    "explanation": "Tại áp suất khí quyển tiêu chuẩn 1 atm, nước tinh khiết đóng băng ở 0°C và sôi ở 100°C."
+  },
+  {
+    "stt": 8,
+    "question": "Tổng ba góc trong của một tam giác bất kỳ trên mặt phẳng luôn bằng bao nhiêu độ?",
+    "A": "90 độ",
+    "B": "180 độ",
+    "C": "270 độ",
+    "D": "360 độ",
+    "correct": "B",
+    "explanation": "Theo định lý hình học Euclid, tổng số đo ba góc trong của mọi tam giác luôn bằng 180°."
+  },
+  {
+    "stt": 9,
+    "question": "Số nguyên tố chẵn duy nhất trong tập hợp số tự nhiên là số nào?",
+    "A": "0",
+    "B": "2",
+    "C": "4",
+    "D": "6",
+    "correct": "B",
+    "explanation": "Số 2 chỉ chia hết cho 1 và chính nó nên là số nguyên tố. Mọi số chẵn lớn hơn 2 đều chia hết cho 2 nên là hợp số."
+  },
+  {
+    "stt": 10,
+    "question": "Trong HTML, thẻ nào được dùng để tạo một siêu liên kết (hyperlink) đến trang web khác?",
+    "A": "<link>",
+    "B": "<p>",
+    "C": "<a>",
+    "D": "<div>",
+    "correct": "C",
+    "explanation": "Thẻ <a> (anchor) kết hợp với thuộc tính href dùng để tạo liên kết cho người dùng bấm chuyển sang trang khác."
+  }
+]

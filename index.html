@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiểm Tra Trắc Nghiệm Trực Tuyến</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Thanh tiêu đề trên cùng -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">TN</span>
+        <span class="brand-text" id="header-exam-name">Trắc Nghiệm Trực Tuyến</span>
+      </div>
+      <span id="connection-badge" class="header-badge hidden">Đang tải...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =========================================================
+         MÀN HÌNH 1: NHẬP THÔNG TIN HỌC SINH
+         ========================================================= -->
+    <section id="screen-start" class="container-narrow" style="margin: 0 auto;">
+      <div class="card">
+        <h1 class="card-title" id="exam-title">Kiểm Tra Trắc Nghiệm Trực Tuyến</h1>
+        <p class="card-subtitle" id="exam-description">Vui lòng nhập đầy đủ họ và tên, chọn lớp rồi nhấn bắt đầu làm bài.</p>
+
+        <!-- Thông tin nhanh bài thi -->
+        <div class="exam-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Số câu hỏi</span>
+            <span class="meta-value" id="meta-total-questions">--</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Thời gian làm bài</span>
+            <span class="meta-value" id="meta-duration">-- phút</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Thang điểm</span>
+            <span class="meta-value">10 điểm</span>
+          </div>
+        </div>
+
+        <!-- Thông báo trạng thái tải dữ liệu / chế độ offline -->
+        <div id="start-alert" class="alert alert-info hidden"></div>
+
+        <!-- Thông báo khôi phục bài thi đang làm dở (nếu F5) -->
+        <div id="resume-box" class="alert alert-warning resume-banner hidden">
+          <div id="resume-text"></div>
+          <div class="resume-actions">
+            <button type="button" id="btn-resume-exam" class="btn btn-primary btn-sm">Tiếp tục làm bài</button>
+            <button type="button" id="btn-discard-saved" class="btn btn-secondary btn-sm">Hủy bài cũ, làm mới</button>
+          </div>
+        </div>
+
+        <!-- Biểu mẫu thông tin học sinh -->
+        <form id="start-form" novalidate>
+          <div class="form-group">
+            <label for="student-name" class="form-label">
+              Họ và tên <span class="required-mark">*</span>
+            </label>
+            <input
+              type="text"
+              id="student-name"
+              class="form-input"
+              placeholder="Ví dụ: Nguyễn Văn An"
+              autocomplete="name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="student-class" class="form-label">
+              Lớp <span class="required-mark">*</span>
+            </label>
+            <input
+              type="text"
+              id="student-class"
+              class="form-input"
+              list="class-suggestions"
+              placeholder="Chọn hoặc nhập tên lớp (ví dụ: 6A)"
+              required
+            >
+            <datalist id="class-suggestions"></datalist>
+            <p class="form-hint">Nếu quét mã QR của lớp, tên lớp sẽ được tự động điền sẵn.</p>
+          </div>
+
+          <div id="form-error" class="alert alert-danger hidden"></div>
+
+          <button type="submit" id="btn-start-exam" class="btn btn-primary btn-lg btn-block" disabled>
+            Đang tải bộ câu hỏi...
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MÀN HÌNH 2: LÀM BÀI THI
+         ========================================================= -->
+    <section id="screen-quiz" class="hidden">
+      <!-- Thanh thông tin thí sinh & đồng hồ đếm ngược -->
+      <div class="quiz-topbar">
+        <div class="student-badge">
+          <span class="student-badge-name" id="quiz-student-name">Học sinh</span>
+          <span class="student-badge-sub" id="quiz-student-class">Lớp: --</span>
+        </div>
+
+        <div class="quiz-topbar-right">
+          <div id="timer-box" class="timer-box" aria-live="polite">
+            <span class="timer-label">Còn lại</span>
+            <span id="timer-display">00:00</span>
+          </div>
+          <button type="button" id="btn-submit-top" class="btn btn-primary">Nộp bài</button>
+        </div>
+      </div>
+
+      <!-- Bố cục 2 cột: Nội dung câu hỏi + Bảng điều hướng -->
+      <div class="quiz-layout">
+        <!-- Cột trái: Câu hỏi hiện tại -->
+        <div class="card question-card">
+          <div class="question-header">
+            <span class="question-badge" id="question-counter">Câu 1 / 10</span>
+            <span class="question-status-tag" id="question-status">Chưa trả lời</span>
+          </div>
+
+          <h2 class="question-text" id="question-text">Đang tải câu hỏi...</h2>
+
+          <div id="options-container" class="options-list" role="radiogroup" aria-label="Các phương án trả lời">
+            <!-- Các nút đáp án A, B, C, D được tạo bởi app.js -->
+          </div>
+
+          <div class="question-footer">
+            <button type="button" id="btn-prev" class="btn btn-secondary">Câu trước</button>
+            <button type="button" id="btn-next" class="btn btn-primary">Câu tiếp theo</button>
+          </div>
+        </div>
+
+        <!-- Cột phải: Bảng điều hướng câu hỏi -->
+        <aside class="quiz-sidebar">
+          <div class="card sidebar-card">
+            <h3 class="section-heading">Danh sách câu hỏi</h3>
+
+            <div class="progress-row">
+              <span>Tiến độ làm bài</span>
+              <strong id="progress-text">0 / 0</strong>
+            </div>
+            <div class="progress-bar-track">
+              <div id="progress-bar-fill" class="progress-bar-fill"></div>
+            </div>
+
+            <div class="nav-legend">
+              <span class="legend-item"><span class="legend-dot"></span> Chưa làm</span>
+              <span class="legend-item"><span class="legend-dot dot-current"></span> Đang xem</span>
+              <span class="legend-item"><span class="legend-dot dot-answered"></span> Đã chọn</span>
+            </div>
+
+            <div id="question-nav" class="question-nav-grid" aria-label="Điều hướng câu hỏi">
+              <!-- Các nút số câu hỏi được tạo bởi app.js -->
+            </div>
+
+            <button type="button" id="btn-submit-sidebar" class="btn btn-primary btn-block">
+              Nộp bài thi
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MÀN HÌNH 3: KẾT QUẢ BÀI THI
+         ========================================================= -->
+    <section id="screen-result" class="container-narrow hidden" style="margin: 0 auto;">
+      <div class="card">
+        <div class="result-header">
+          <h2 class="card-title">Kết Quả Bài Làm</h2>
+          <p class="result-student-info" id="result-student-info">--</p>
+
+          <div class="score-circle">
+            <span class="score-number" id="result-score">0.0</span>
+            <span class="score-scale">Thang điểm 10</span>
+          </div>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat-card">
+            <span class="stat-label">Số câu đúng</span>
+            <span class="stat-value" id="result-correct">0 / 0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Thời gian làm bài</span>
+            <span class="stat-value" id="result-duration">00:00</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Tỷ lệ chính xác</span>
+            <span class="stat-value" id="result-percent">0%</span>
+          </div>
+        </div>
+
+        <!-- Trạng thái gửi điểm lên Google Sheets -->
+        <div id="sync-status-box" class="alert alert-info">
+          <div class="sync-status-row">
+            <span id="sync-status-text">Đang gửi điểm lên hệ thống...</span>
+            <button type="button" id="btn-retry-sync" class="btn btn-danger btn-sm hidden">
+              Thử gửi lại
+            </button>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-toggle-review" class="btn btn-soft">
+            Xem lại đáp án và giải thích
+          </button>
+          <button type="button" id="btn-restart" class="btn btn-secondary">
+            Làm lại bài thi
+          </button>
+        </div>
+      </div>
+
+      <!-- Khu vực xem lại chi tiết đáp án -->
+      <div id="review-container" class="review-section hidden"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Hệ thống kiểm tra trắc nghiệm trực tuyến — Tiến độ bài làm được tự động lưu trên trình duyệt.
+  </footer>
+
+  <!-- Hộp thoại xác nhận nộp bài -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-dialog">
+      <h3 id="modal-confirm-title" class="modal-title">Xác nhận nộp bài?</h3>
+      <div id="modal-confirm-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-submit" class="btn btn-secondary">Quay lại làm tiếp</button>
+        <button type="button" id="btn-confirm-submit" class="btn btn-primary">Xác nhận nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
