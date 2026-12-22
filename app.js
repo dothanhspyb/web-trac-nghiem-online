@@ -7,7 +7,7 @@
 const CONFIG = {
   // Dán URL Web App của Google Apps Script vào đây sau khi xuất bản
   // Ví dụ: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxx/exec"
-  GOOGLE_SCRIPT_URL: "",
+  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyji06v89J2gobw5JpMbf9t-nG-ZX6DieqYChxFO4si9bwtvW1E5XGq6JaziJFlGcNi/exec",
 
   // Cấu hình mặc định (tự động ghi đè nếu sheet CAUHINH trên Google Sheets có thiết lập)
   EXAM_TITLE: "Kiểm Tra Trắc Nghiệm Trực Tuyến",
